@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090311">
+  <meta name="description" content="QPOP.EXE Particle Forge V2 — an interactive chromatic matter engine powered by ShockOS.">
+  <title>QPOP.EXE — Particle Forge V2</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <header class="masthead">
+    <div class="brandline"><span>QPOP.EXE</span><i></i><span>POWERED BY SHOCKOS</span></div>
+    <h1>PARTICLE FORGE <em>V2</em></h1>
+    <p>CHROMATIC MATTER ENGINE</p>
+    <div class="formula">MATTER <b>→</b> PARTICLES <b>→</b> IMAGINATION</div>
+  </header>
+
+  <main class="forge-layout">
+    <aside class="side left-side" aria-label="Particle settings and shape library">
+      <section class="panel distribution-panel">
+        <div class="panel-title"><span>PARTICLE DISTRIBUTION</span></div>
+        <div class="distribution-content">
+          <div class="donut" aria-label="1200 total particles, 10 percent purple and 90 percent rainbow">
+            <div class="donut-ring" id="donutRing"></div>
+            <div class="donut-label"><strong>1,200</strong><span>TOTAL<br>PARTICLES</span></div>
+          </div>
+          <div class="legend">
+            <div><span class="orb purple"></span><p><strong>10%</strong><small>Purple<br>(120 particles)</small></p></div>
+            <div><span class="orb rainbow"></span><p><strong>90%</strong><small>Rainbow<br>(1,080 particles)</small></p></div>
+          </div>
+        </div>
+        <div class="ratio-bar"><span>10%</span><div><i></i></div><span>90%</span></div>
+      </section>
+
+      <section class="panel library-panel">
+        <div class="panel-title"><span>SHAPE LIBRARY</span><small>6 FORMATIONS</small></div>
+        <div class="shape-grid" id="shapeGrid">
+          <button class="shape-card active" data-shape="cube" aria-pressed="true">
+            <canvas width="126" height="92" aria-hidden="true"></canvas><span>Cube</span>
+          </button>
+          <button class="shape-card" data-shape="pyramid" aria-pressed="false">
+            <canvas width="126" height="92" aria-hidden="true"></canvas><span>Pyramid</span>
+          </button>
+          <button class="shape-card" data-shape="hand" aria-pressed="false">
+            <canvas width="126" height="92" aria-hidden="true"></canvas><span>OK Hand</span>
+          </button>
+          <button class="shape-card" data-shape="heart" aria-pressed="false">
+            <canvas width="126" height="92" aria-hidden="true"></canvas><span>Heart</span>
+          </button>
+          <button class="shape-card" data-shape="portal" aria-pressed="false">
+            <canvas width="126" height="92" aria-hidden="true"></canvas><span>Portal Ring</span>
+          </button>
+          <button class="shape-card" data-shape="star" aria-pressed="false">
+            <canvas width="126" height="92" aria-hidden="true"></canvas><span>Star</span>
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="stage-shell" aria-label="Interactive Particle Forge viewport">
+      <div class="stage-topbar">
+        <span id="shapeName">CUBE FORMATION</span>
+        <span class="live"><i></i> ENGINE ONLINE</span>
+      </div>
+      <canvas id="forgeCanvas" tabindex="0" aria-label="Interactive 3D particle formation. Drag to rotate and use the mouse wheel to zoom."></canvas>
+      <div class="stage-vignette" aria-hidden="true"></div>
+      <div class="stage-hud">
+        <div><span>PARTICLES</span><strong id="particleReadout">1,200</strong></div>
+        <div><span>DISPERSION</span><strong id="dispersionReadout">18%</strong></div>
+        <div><span>SPEED</span><strong id="speedReadout">1.0×</strong></div>
+      </div>
+      <div class="stage-actions">
+        <button id="burstBtn" class="primary-btn">BURST + REFORM</button>
+        <button id="disperseBtn">DISPERSE</button>
+        <button id="reformBtn">REFORM</button>
+      </div>
+      <div class="keyboard-hint">SPACE: BURST · 1–6: SHAPES · A: AUTO ROTATE</div>
+    </section>
+
+    <aside class="side right-side" aria-label="Transformation controls and engine status">
+      <section class="panel sequence-panel">
+        <div class="panel-title"><span>TRANSFORMATION SEQUENCE</span></div>
+        <div class="sequence">
+          <div class="mini-shape cube-icon"><i></i><span>MATTER<small>Shape</small></span></div>
+          <b>→</b>
+          <div class="mini-shape particle-icon"><i></i><span>PARTICLES<small>Disperse</small></span></div>
+          <b>→</b>
+          <div class="mini-shape pyramid-icon"><i></i><span>MATTER<small>Reform</small></span></div>
+        </div>
+      </section>
+
+      <section class="panel controls-panel">
+        <div class="panel-title"><span>CONTROLS &amp; FEATURES</span></div>
+        <div class="control-actions">
+          <button data-action="burst"><span class="control-icon">✦</span><b>Burst + Reform</b><small>Automatic transformation</small></button>
+          <button data-action="disperse"><span class="control-icon">✹</span><b>Disperse</b><small>Break into particles</small></button>
+          <button data-action="reform"><span class="control-icon">◇</span><b>Reform</b><small>Reconstruct selected shape</small></button>
+          <div class="control-note"><span class="control-icon">◉</span><b>Mouse Drag</b><small>Rotate formation in 3D</small></div>
+        </div>
+        <div class="sliders">
+          <label for="dispersionSlider"><span>Dispersion</span><output id="dispersionOutput">18%</output></label>
+          <input id="dispersionSlider" type="range" min="0" max="100" value="18">
+          <label for="speedSlider"><span>Animation Speed</span><output id="speedOutput">1.0×</output></label>
+          <input id="speedSlider" type="range" min="25" max="250" value="100">
+          <label for="sizeSlider"><span>Particle Size</span><output id="sizeOutput">100%</output></label>
+          <input id="sizeSlider" type="range" min="55" max="180" value="100">
+          <label for="brightnessSlider"><span>Brightness</span><output id="brightnessOutput">55%</output></label>
+          <input id="brightnessSlider" type="range" min="15" max="120" value="55">
+          <button id="autoRotateBtn" class="toggle active" aria-pressed="true"><i></i><span>Auto Rotate</span><b>ON</b></button>
+          <button id="trailBtn" class="toggle" aria-pressed="false"><i></i><span>Light Trails</span><b>OFF</b></button>
+        </div>
+      </section>
+
+      <section class="panel status-panel">
+        <div class="panel-title"><span>ENGINE STATUS</span></div>
+        <ul>
+          <li><i class="pass">✓</i><span>Browser Engine</span><b>ONLINE</b></li>
+          <li><i class="pass">✓</i><span>Canvas Rendering</span><b>ACTIVE</b></li>
+          <li><i class="pass">✓</i><span>Shape Transitions</span><b>6 / 6</b></li>
+          <li><i class="pass">✓</i><span>Offline Mode</span><b>READY</b></li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <span>QPOP.EXE // PARTICLE FORGE V2</span>
+    <strong id="statusMessage" role="status" aria-live="polite">MATTER MATRIX STABLE</strong>
+    <span>POWERED BY SHOCKOS</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
