@@ -29,7 +29,7 @@
   const autoRotateBtn = document.querySelector("#autoRotateBtn");
   const trailBtn = document.querySelector("#trailBtn");
   const accelerateBtn = document.querySelector("#accelerateBtn");
-  const ACCELERATE_MULTIPLIER = 3.5;
+  const ACCELERATE_CAP = 5;
 
   let width = 900;
   let height = 640;
@@ -45,7 +45,14 @@
   let targetZoom = 1;
   let autoRotate = true;
   let trails = false;
-  let accelerating = false;
+  let accelerateHeld = false;
+  let acceleratePointerHeld = false;
+  let accelerateKeyHeld = false;
+  let accelerateMultiplier = 1;
+  let acceleratePointerId = null;
+  let accelerateHoldStart = 0;
+  let accelerateReleaseStart = 0;
+  let accelerateReleaseFrom = 1;
   let dragging = false;
   let lastPointer = { x: 0, y: 0 };
   let mode = "formed";
@@ -337,10 +344,26 @@
   }
 
   function speedFactor() {
-    return (Number(speedSlider.value) / 100) * (accelerating ? ACCELERATE_MULTIPLIER : 1);
+    return (Number(speedSlider.value) / 100) * accelerateMultiplier;
+  }
+
+  function formatSpeed(value) {
+    return `${value.toFixed(2).replace(/0$/, "")}×`;
+  }
+
+  function updateAccelerate(time) {
+    if (accelerateHeld) {
+      const heldFor = Math.max(0, (time - accelerateHoldStart) / 1000);
+      accelerateMultiplier = Math.min(ACCELERATE_CAP, 1 + ((ACCELERATE_CAP - 1) / 1.2) * heldFor);
+    } else if (accelerateMultiplier > 1) {
+      const elapsed = Math.max(0, (time - accelerateReleaseStart) / 1000);
+      const eased = 1 + (accelerateReleaseFrom - 1) * Math.exp(-elapsed * 10);
+      accelerateMultiplier = eased < 1.015 ? 1 : eased;
+    }
   }
 
   function updateAndDraw(time, delta) {
+    updateAccelerate(time);
     const animationSpeed = speedFactor();
     const particleScale = Number(sizeSlider.value) / 100;
     const brightness = Number(brightnessSlider.value) / 100;
@@ -403,6 +426,8 @@
       }
     });
     ctx.restore();
+    const readout = formatSpeed(speedFactor());
+    if (speedReadout.textContent !== readout) speedReadout.textContent = readout;
   }
 
   function frame(time) {
@@ -420,11 +445,11 @@
     const size = Number(sizeSlider.value);
     const brightness = Number(brightnessSlider.value);
     dispersionOutput.value = `${dispersion}%`;
-    speedOutput.value = `${speed.toFixed(2).replace(/0$/, "")}×`;
+    speedOutput.value = formatSpeed(speed);
     sizeOutput.value = `${size}%`;
     brightnessOutput.value = `${brightness}%`;
     dispersionReadout.textContent = `${dispersion}%`;
-    speedReadout.textContent = `${effectiveSpeed.toFixed(2).replace(/0$/, "")}×`;
+    speedReadout.textContent = formatSpeed(effectiveSpeed);
     if (mode === "formed") applyTargets(baseTargets, dispersion * .0025);
   }
 
@@ -485,21 +510,54 @@
     toggleButton(trailBtn, trails);
     setStatus(trails ? "LIGHT TRAILS ENABLED" : "LIGHT TRAILS DISABLED");
   });
-  accelerateBtn.addEventListener("click", () => {
-    accelerating = !accelerating;
-    const velocityScale = accelerating ? ACCELERATE_MULTIPLIER : 1 / ACCELERATE_MULTIPLIER;
-    particles.forEach(particle => {
-      particle.vx *= velocityScale;
-      particle.vy *= velocityScale;
-      particle.vz *= velocityScale;
-    });
-    accelerateBtn.classList.toggle("active", accelerating);
-    accelerateBtn.setAttribute("aria-pressed", String(accelerating));
-    accelerateBtn.textContent = accelerating ? "Accelerating" : "Accelerate";
-    const effectiveSpeed = speedFactor();
-    speedReadout.textContent = `${effectiveSpeed.toFixed(2).replace(/0$/, "")}×`;
-    setStatus(accelerating ? "PARTICLE ACCELERATOR ENGAGED" : "PARTICLE ACCELERATOR DISENGAGED");
+  function syncAccelerateHeld() {
+    const held = acceleratePointerHeld || accelerateKeyHeld;
+    if (held === accelerateHeld) return;
+    const now = performance.now();
+    if (held) {
+      const rampPerSecond = (ACCELERATE_CAP - 1) / 1.2;
+      accelerateHoldStart = now - Math.max(0, (accelerateMultiplier - 1) / rampPerSecond) * 1000;
+    } else {
+      accelerateReleaseFrom = accelerateMultiplier;
+      accelerateReleaseStart = now;
+    }
+    accelerateHeld = held;
+    accelerateBtn.classList.toggle("active", held);
+    accelerateBtn.setAttribute("aria-pressed", String(held));
+    setStatus(held ? "PARTICLE ACCELERATOR ENGAGED" : "PARTICLE ACCELERATOR DISENGAGED");
+  }
+
+  function beginAccelerate(event) {
+    if (event.isPrimary === false) return;
+    if (typeof event.button === "number" && event.button !== 0) return;
+    event.preventDefault();
+    acceleratePointerId = event.pointerId;
+    try { accelerateBtn.setPointerCapture(event.pointerId); } catch (error) { /* synthetic or already released */ }
+    acceleratePointerHeld = true;
+    syncAccelerateHeld();
+  }
+
+  function endAccelerate(event) {
+    if (acceleratePointerId !== null && event && event.pointerId !== acceleratePointerId) return;
+    if (event && accelerateBtn.hasPointerCapture(event.pointerId)) {
+      try { accelerateBtn.releasePointerCapture(event.pointerId); } catch (error) { /* capture already lost */ }
+    }
+    acceleratePointerId = null;
+    acceleratePointerHeld = false;
+    syncAccelerateHeld();
+  }
+
+  accelerateBtn.addEventListener("pointerdown", beginAccelerate);
+  accelerateBtn.addEventListener("pointerup", endAccelerate);
+  accelerateBtn.addEventListener("pointercancel", endAccelerate);
+  accelerateBtn.addEventListener("pointerleave", event => {
+    if (!accelerateBtn.hasPointerCapture(event.pointerId)) endAccelerate(event);
   });
+  accelerateBtn.addEventListener("lostpointercapture", event => {
+    if (acceleratePointerId !== null && event.pointerId === acceleratePointerId) endAccelerate(event);
+  });
+  accelerateBtn.addEventListener("contextmenu", event => event.preventDefault());
+  accelerateBtn.addEventListener("selectstart", event => event.preventDefault());
 
   canvas.addEventListener("pointerdown", event => {
     dragging = true;
@@ -532,7 +590,22 @@
     }
     if (/^Digit[1-6]$/.test(event.code)) setShape(SHAPES[Number(event.code.slice(-1)) - 1]);
     if (event.key.toLowerCase() === "a") autoRotateBtn.click();
-    if (event.key.toLowerCase() === "e" && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey) accelerateBtn.click();
+    if (event.key.toLowerCase() === "e" && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      event.preventDefault();
+      accelerateKeyHeld = true;
+      syncAccelerateHeld();
+    }
+  });
+  window.addEventListener("keyup", event => {
+    if (event.key.toLowerCase() !== "e") return;
+    accelerateKeyHeld = false;
+    syncAccelerateHeld();
+  });
+  window.addEventListener("blur", () => {
+    accelerateKeyHeld = false;
+    acceleratePointerHeld = false;
+    acceleratePointerId = null;
+    syncAccelerateHeld();
   });
 
   window.addEventListener("resize", resize);
@@ -552,7 +625,8 @@
       particleCount: particles.length,
       autoRotate,
       trails,
-      accelerating,
+      accelerating: accelerateHeld,
+      accelerateMultiplier,
       speed: speedFactor(),
       brightness: Number(brightnessSlider.value)
     })

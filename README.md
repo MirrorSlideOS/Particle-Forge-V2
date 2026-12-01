@@ -27,7 +27,7 @@ You may also open `dist/index.html` directly in Chrome, Edge or Firefox.
 - Press `Space` or select **Burst + Reform** for the full transformation sequence.
 - Use **Disperse** and **Reform** for manual control.
 - Press `A` to toggle automatic rotation.
-- Select **Accelerate** or press `E` to run at 3.5× the animation speed slider. Select again to return to normal.
+- Hold **Accelerate** or `E` to ramp animation speed up to 5× the speed slider. Release to return to normal.
 - Adjust dispersion, animation speed and particle size with the sliders.
 - Toggle Light Trails for an extended glowing particle path.
 

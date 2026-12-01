@@ -30,8 +30,14 @@ for (const shape of requiredShapes) {
 
 if (!js.includes("const PARTICLE_COUNT = 1200")) failures.push("Particle count is not 1,200");
 if (!html.includes(">Accelerate<")) failures.push("Missing Accelerate label");
-if (!js.includes("ACCELERATE_MULTIPLIER = 3.5")) failures.push("Accelerate multiplier is missing");
-if (!js.includes("(Number(speedSlider.value) / 100) * (accelerating ? ACCELERATE_MULTIPLIER : 1)")) failures.push("Accelerate does not multiply the speed slider");
+if (!js.includes("const ACCELERATE_CAP = 5")) failures.push("Accelerate cap is missing");
+if (!js.includes("setPointerCapture")) failures.push("Accelerate hold is missing pointer capture");
+for (const eventName of ["pointerdown", "pointerup", "pointercancel", "pointerleave"]) {
+  if (!js.includes(`"${eventName}"`)) failures.push(`Missing Accelerate ${eventName} handler`);
+}
+if (!js.includes("(Number(speedSlider.value) / 100) * accelerateMultiplier")) failures.push("Accelerate does not multiply the speed slider");
+if (!js.includes('"contextmenu"')) failures.push("Accelerate long-press menu is not blocked");
+if (!/#accelerateBtn\s*\{[^}]*touch-action:\s*none/.test(css)) failures.push("Accelerate button is missing touch-action: none");
 if (!html.includes("QPOP.EXE") || !html.includes("POWERED BY SHOCKOS")) failures.push("Branding is incomplete");
 if (!css.includes("@media (max-width: 820px)")) failures.push("Responsive layout rule is missing");
 if (/https?:\/\//.test(html) || /@import\s+url/.test(css)) failures.push("External dependency detected");

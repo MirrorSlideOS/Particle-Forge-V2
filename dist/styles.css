@@ -239,7 +239,14 @@ h1 em { font-size: .62em; letter-spacing: -.02em; }
 }
 .stage-actions button:hover, .stage-actions button:focus-visible, .control-actions button:hover, .control-actions button:focus-visible, .toggle:hover, .toggle:focus-visible { border-color: var(--cyan); box-shadow: 0 0 16px rgba(51,239,255,.28); outline: none; }
 .primary-btn { background: linear-gradient(135deg, #8d20ed, #e530cf) !important; border-color: #f8b5ff !important; box-shadow: 0 0 18px rgba(213,45,255,.45); }
-#accelerateBtn { letter-spacing: .06em; text-transform: uppercase; }
+#accelerateBtn {
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 #accelerateBtn.active {
   color: #f4fdff;
   border-color: var(--cyan);
