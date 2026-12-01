@@ -239,6 +239,18 @@ h1 em { font-size: .62em; letter-spacing: -.02em; }
 }
 .stage-actions button:hover, .stage-actions button:focus-visible, .control-actions button:hover, .control-actions button:focus-visible, .toggle:hover, .toggle:focus-visible { border-color: var(--cyan); box-shadow: 0 0 16px rgba(51,239,255,.28); outline: none; }
 .primary-btn { background: linear-gradient(135deg, #8d20ed, #e530cf) !important; border-color: #f8b5ff !important; box-shadow: 0 0 18px rgba(213,45,255,.45); }
+#accelerateBtn { letter-spacing: .06em; text-transform: uppercase; }
+#accelerateBtn.active {
+  color: #f4fdff;
+  border-color: var(--cyan);
+  background: linear-gradient(135deg, rgba(51, 239, 255, .34), rgba(141, 32, 237, .94));
+  box-shadow: 0 0 10px rgba(51, 239, 255, .9), 0 0 26px rgba(216, 51, 255, .78), inset 0 0 14px rgba(51, 239, 255, .38);
+  text-shadow: 0 0 8px rgba(51, 239, 255, .95);
+  animation: accelerate-glow 1.15s ease-in-out infinite;
+}
+@keyframes accelerate-glow {
+  50% { box-shadow: 0 0 14px #fff, 0 0 30px var(--cyan), 0 0 44px rgba(216, 51, 255, .88), inset 0 0 16px rgba(51, 239, 255, .5); }
+}
 .keyboard-hint { position: relative; z-index: 4; padding: 0 10px 12px; text-align: center; color: #9a8bb3; font-size: .72rem; font-weight: 800; letter-spacing: .04em; }
 
 .sequence-panel { flex: 0 0 210px; }

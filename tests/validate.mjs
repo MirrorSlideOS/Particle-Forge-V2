@@ -13,7 +13,7 @@ new vm.Script(js, { filename: "app.js" });
 const requiredIds = [
   "forgeCanvas", "burstBtn", "disperseBtn", "reformBtn",
   "dispersionSlider", "speedSlider", "sizeSlider", "brightnessSlider",
-  "autoRotateBtn", "trailBtn", "statusMessage"
+  "autoRotateBtn", "trailBtn", "accelerateBtn", "statusMessage"
 ];
 
 const requiredShapes = ["cube", "pyramid", "hand", "heart", "portal", "star"];
@@ -29,6 +29,9 @@ for (const shape of requiredShapes) {
 }
 
 if (!js.includes("const PARTICLE_COUNT = 1200")) failures.push("Particle count is not 1,200");
+if (!html.includes(">Accelerate<")) failures.push("Missing Accelerate label");
+if (!js.includes("ACCELERATE_MULTIPLIER = 3.5")) failures.push("Accelerate multiplier is missing");
+if (!js.includes("(Number(speedSlider.value) / 100) * (accelerating ? ACCELERATE_MULTIPLIER : 1)")) failures.push("Accelerate does not multiply the speed slider");
 if (!html.includes("QPOP.EXE") || !html.includes("POWERED BY SHOCKOS")) failures.push("Branding is incomplete");
 if (!css.includes("@media (max-width: 820px)")) failures.push("Responsive layout rule is missing");
 if (/https?:\/\//.test(html) || /@import\s+url/.test(css)) failures.push("External dependency detected");

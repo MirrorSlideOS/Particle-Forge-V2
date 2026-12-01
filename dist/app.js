@@ -28,6 +28,8 @@
   const speedReadout = document.querySelector("#speedReadout");
   const autoRotateBtn = document.querySelector("#autoRotateBtn");
   const trailBtn = document.querySelector("#trailBtn");
+  const accelerateBtn = document.querySelector("#accelerateBtn");
+  const ACCELERATE_MULTIPLIER = 3.5;
 
   let width = 900;
   let height = 640;
@@ -43,6 +45,7 @@
   let targetZoom = 1;
   let autoRotate = true;
   let trails = false;
+  let accelerating = false;
   let dragging = false;
   let lastPointer = { x: 0, y: 0 };
   let mode = "formed";
@@ -269,7 +272,7 @@
     window.setTimeout(() => {
       if (token !== transitionToken) return;
       reform();
-    }, 1050 / (Number(speedSlider.value) / 100));
+    }, 1050 / speedFactor());
   }
 
   function disperse() {
@@ -333,8 +336,12 @@
     ctx.fillRect(0, 0, width, height);
   }
 
+  function speedFactor() {
+    return (Number(speedSlider.value) / 100) * (accelerating ? ACCELERATE_MULTIPLIER : 1);
+  }
+
   function updateAndDraw(time, delta) {
-    const animationSpeed = Number(speedSlider.value) / 100;
+    const animationSpeed = speedFactor();
     const particleScale = Number(sizeSlider.value) / 100;
     const brightness = Number(brightnessSlider.value) / 100;
     const step = Math.min(delta, 32) / 16.667;
@@ -409,6 +416,7 @@
   function updateSliders() {
     const dispersion = Number(dispersionSlider.value);
     const speed = Number(speedSlider.value) / 100;
+    const effectiveSpeed = speedFactor();
     const size = Number(sizeSlider.value);
     const brightness = Number(brightnessSlider.value);
     dispersionOutput.value = `${dispersion}%`;
@@ -416,7 +424,7 @@
     sizeOutput.value = `${size}%`;
     brightnessOutput.value = `${brightness}%`;
     dispersionReadout.textContent = `${dispersion}%`;
-    speedReadout.textContent = `${speed.toFixed(2).replace(/0$/, "")}×`;
+    speedReadout.textContent = `${effectiveSpeed.toFixed(2).replace(/0$/, "")}×`;
     if (mode === "formed") applyTargets(baseTargets, dispersion * .0025);
   }
 
@@ -477,6 +485,21 @@
     toggleButton(trailBtn, trails);
     setStatus(trails ? "LIGHT TRAILS ENABLED" : "LIGHT TRAILS DISABLED");
   });
+  accelerateBtn.addEventListener("click", () => {
+    accelerating = !accelerating;
+    const velocityScale = accelerating ? ACCELERATE_MULTIPLIER : 1 / ACCELERATE_MULTIPLIER;
+    particles.forEach(particle => {
+      particle.vx *= velocityScale;
+      particle.vy *= velocityScale;
+      particle.vz *= velocityScale;
+    });
+    accelerateBtn.classList.toggle("active", accelerating);
+    accelerateBtn.setAttribute("aria-pressed", String(accelerating));
+    accelerateBtn.textContent = accelerating ? "Accelerating" : "Accelerate";
+    const effectiveSpeed = speedFactor();
+    speedReadout.textContent = `${effectiveSpeed.toFixed(2).replace(/0$/, "")}×`;
+    setStatus(accelerating ? "PARTICLE ACCELERATOR ENGAGED" : "PARTICLE ACCELERATOR DISENGAGED");
+  });
 
   canvas.addEventListener("pointerdown", event => {
     dragging = true;
@@ -509,6 +532,7 @@
     }
     if (/^Digit[1-6]$/.test(event.code)) setShape(SHAPES[Number(event.code.slice(-1)) - 1]);
     if (event.key.toLowerCase() === "a") autoRotateBtn.click();
+    if (event.key.toLowerCase() === "e" && !event.repeat && !event.metaKey && !event.ctrlKey && !event.altKey) accelerateBtn.click();
   });
 
   window.addEventListener("resize", resize);
@@ -528,6 +552,8 @@
       particleCount: particles.length,
       autoRotate,
       trails,
+      accelerating,
+      speed: speedFactor(),
       brightness: Number(brightnessSlider.value)
     })
   });
